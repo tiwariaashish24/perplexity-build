@@ -2,10 +2,10 @@ import "dotenv/config";
 import { tavily } from "@tavily/core";
 import express from "express";
 import OpenAI from "openai";
-import { PROMPT_TEMPLATE, SYSTEM_PROMPT } from "./prompt";
-import { middleware } from "./middleware";
+import { PROMPT_TEMPLATE, SYSTEM_PROMPT } from "./prompt.ts";
+import { middleware } from "./middleware.ts";
 import cors from "cors";
-import { prisma } from "./db";
+import { prisma } from "./db.ts";
 import { streamText } from "ai";
 import { createOpenAI } from "@ai-sdk/openai";
 
