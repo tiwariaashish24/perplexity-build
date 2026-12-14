@@ -1,10 +1,10 @@
 import type { NextFunction, Request, Response } from "express";
-import { createSupabaseClient } from "./client.ts";
-import { prisma } from "./db.ts";
+import { createSupabaseClient } from "../client.js";
+import { prisma } from "../db.js";
 
 const client = createSupabaseClient();
 
-export async function middleware(req: Request, res: Response, next: NextFunction) {
+export async function authMiddleware(req: Request, res: Response, next: NextFunction) {
   const authorization = req.headers.authorization;
   const token = authorization?.replace(/^Bearer\s+/i, "").trim();
   if (!token) {

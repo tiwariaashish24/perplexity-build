@@ -2,10 +2,10 @@ import "dotenv/config";
 import { tavily } from "@tavily/core";
 import express from "express";
 import OpenAI from "openai";
-import { PROMPT_TEMPLATE, SYSTEM_PROMPT } from "./prompt.ts";
-import { middleware } from "./middleware.ts";
+import { PROMPT_TEMPLATE, SYSTEM_PROMPT } from "./prompt.js";
+import { authMiddleware } from "./middlewares/auth.js";
 import cors from "cors";
-import { prisma } from "./db.ts";
+import { prisma } from "./db.js";
 import { streamText } from "ai";
 import { createOpenAI } from "@ai-sdk/openai";
 
@@ -88,7 +88,7 @@ function sourcesBlock(results: { title: string; url: string }[]) {
   return `\n<SOURCES>\n${JSON.stringify(results.map(({ title, url }) => ({ title, url })))}\n</SOURCES>\n`;
 }
 
-app.get("/conversations", middleware, async (req, res) => {
+app.get("/conversations", authMiddleware, async (req, res) => {
   try {
     if (!req.userId) {
       res.status(401).json({ message: "Unauthorized" });
@@ -106,7 +106,7 @@ app.get("/conversations", middleware, async (req, res) => {
   }
 });
 
-app.get("/conversations/:conversationId", middleware, async (req, res) => {
+app.get("/conversations/:conversationId", authMiddleware, async (req, res) => {
   try {
     if (!req.userId) {
       res.status(401).json({ message: "Unauthorized" });
@@ -132,7 +132,7 @@ app.get("/conversations/:conversationId", middleware, async (req, res) => {
   }
 });
 
-app.post("/Perplexity_ask", middleware, async (req, res) => {
+app.post("/Perplexity_ask", authMiddleware, async (req, res) => {
   try {
     if (!req.userId) {
       res.status(401).json({ message: "Unauthorized" });
@@ -194,7 +194,7 @@ app.post("/Perplexity_ask", middleware, async (req, res) => {
   }
 });
 
-app.post("/Perplexity_ask/follow_up", middleware, async (req, res) => {
+app.post("/Perplexity_ask/follow_up", authMiddleware, async (req, res) => {
   const query = req.body.query;
   const conversationId = req.body.conversationId;
   if (typeof query !== "string" || !query.trim() || typeof conversationId !== "string") {
@@ -263,7 +263,4 @@ app.post("/Perplexity_ask/follow_up", middleware, async (req, res) => {
   }
 });
 
-const port = Number(process.env.PORT ?? 3000);
-app.listen(port, () => {
-  console.log(`Server is running on port ${port}`);
-});
+export default app;
